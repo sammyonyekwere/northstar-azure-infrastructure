@@ -27,15 +27,13 @@ resource "azurerm_windows_virtual_machine" "iis_vm" {
 resource "azurerm_virtual_machine_extension" "iis_vm_extension" {
   name                 = "ns-iis-extension"
   virtual_machine_id   = azurerm_windows_virtual_machine.iis_vm.id
-  publisher            = "Microsoft.Azure.Extensions"
-  type                 = "CustomScript"
-  type_handler_version = "2.0"
+  publisher = "Microsoft.Compute"
+  type      = "CustomScriptExtension"
+  type_handler_version = "1.10"
 
-  settings = <<SETTINGS
- {
-    "commandToExecute": "powershell -Command \"Install-WindowsFeature -Name Web-Server -IncludeManagementTools\""
- }
-SETTINGS
+  settings = jsonencode({
+    commandToExecute = "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"Install-WindowsFeature -Name Web-Server -IncludeManagementTools\""
+  })
 
 
   tags = {
