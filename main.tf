@@ -23,3 +23,15 @@ module "compute" {
   client               = var.client
   project              = var.project
 }
+
+module "security" {
+  source            = "./modules/security"
+  resource_group_id = data.azurerm_resource_group.main.id
+}
+
+module "monitor" {
+  source              = "./modules/monitoring"
+  vm_id               = module.compute.virtual_machine_id
+  resource_group_name = data.azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+}

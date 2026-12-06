@@ -48,3 +48,11 @@ resource "azurerm_virtual_machine_extension" "iis_vm_extension" {
     Project     = var.project
   }
 }
+
+resource "azurerm_virtual_machine_extension" "ama" {
+  name                 = "AzureMonitorWindowsAgent"
+  virtual_machine_id   = azurerm_windows_virtual_machine.iis_vm.id
+  publisher            = "Microsoft.Azure.Monitor"
+  type                 = "AzureMonitorWindowsAgent"
+  type_handler_version = "1.0"
+}
