@@ -35,3 +35,10 @@ module "monitor" {
   resource_group_name = data.azurerm_resource_group.main.name
   location            = data.azurerm_resource_group.main.location
 }
+
+module "backup" {
+  source              = "./modules/backup"
+  resource_group_name = data.azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  virtual_machine_id  = module.compute.virtual_machine_id
+}
