@@ -6,10 +6,10 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "=5.0.0"
     }
-  } 
+  }
 
   cloud {
-    
+
     organization = "EcoSynd"
 
     workspaces {

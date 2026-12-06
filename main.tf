@@ -1,5 +1,19 @@
-resource "azurerm_resource_group" "example" {
+data "azurerm_resource_group" "main" {
   name     = var.resource_group_name
-  location = var.location
 }
 
+
+module "network" {
+  source              = "./modules/networking"
+  resource_group_name = data.azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+}
+
+module "compute" {
+  source               = "./modules/compute"
+  resource_group_name  = data.azurerm_resource_group.main.name
+  location             = data.azurerm_resource_group.main.location
+  network_interface_id = module.network.network_interface_id
+  vm_password          = var.vm_password
+  vm_username          = var.vm_username
+}
