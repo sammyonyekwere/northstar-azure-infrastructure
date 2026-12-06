@@ -19,7 +19,7 @@ resource "azurerm_monitor_data_collection_rule" "main" {
   }
 
   data_flow {
-    streams      = ["Microsoft-WindowsEvent", "Microsoft-Perf"]
+    streams      = ["Microsoft-Event", "Microsoft-Perf"]
     destinations = ["law"]
   }
 
@@ -27,7 +27,7 @@ resource "azurerm_monitor_data_collection_rule" "main" {
 
     windows_event_log {
       name    = "windows-events"
-      streams = ["Microsoft-WindowsEvent"]
+      streams = ["Microsoft-Event"]
 
       x_path_queries = [
         "Application!*[System[*]]",
