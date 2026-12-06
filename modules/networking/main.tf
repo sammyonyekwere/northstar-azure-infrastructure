@@ -40,48 +40,48 @@ resource "azurerm_network_interface" "network" {
 
 
 // Bastion Public IP
-# resource "azurerm_public_ip" "bastionip" {
-#   name                = "bastionpip"
-#   location            = var.location
-#   resource_group_name = var.resource_group_name
-#   allocation_method   = "Static"
-#   sku                 = "Standard"
-# }
+resource "azurerm_public_ip" "bastionip" {
+  name                = "bastionpip"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  allocation_method   = "Static"
+  sku                 = "Standard"
+}
 
-# // Bastion Host
-# resource "azurerm_bastion_host" "bastion" {
-#   name                = "bastion"
-#   location            = var.location
-#   resource_group_name = var.resource_group_name
+// Bastion Host
+resource "azurerm_bastion_host" "bastion" {
+  name                = "bastion"
+  location            = var.location
+  resource_group_name = var.resource_group_name
 
-#   ip_configuration {
-#     name                 = "configuration"
-#     subnet_id            = azurerm_subnet.bastion.id
-#     public_ip_address_id = azurerm_public_ip.bastionip.id
-#   }
-# }
+  ip_configuration {
+    name                 = "configuration"
+    subnet_id            = azurerm_subnet.bastion.id
+    public_ip_address_id = azurerm_public_ip.bastionip.id
+  }
+}
 
 
-# resource "azurerm_network_security_group" "network" {
-#   name                = "NSSecurityGroup1"
-#   location            = var.location
-#   resource_group_name = var.resource_group_name
+resource "azurerm_network_security_group" "network" {
+  name                = "NSSecurityGroup1"
+  location            = var.location
+  resource_group_name = var.resource_group_name
 
-#   tags = {
-#     environment = "Production"
-#   }
-# }
+  tags = {
+    environment = "Production"
+  }
+}
 
-# resource "azurerm_network_security_rule" "Allow-Bastion-RDP" {
-#   name                        = "Allow-Bastion-RDP"
-#   priority                    = 100
-#   direction                   = "Outbound"
-#   access                      = "Allow"
-#   protocol                    = "Tcp"
-#   source_port_range           = "*"
-#   destination_port_range      = "3389"
-#   source_address_prefix       = azurerm_subnet.bastion.address_prefixes[0]
-#   destination_address_prefix  = "*"
-#   resource_group_name         = var.resource_group_name
-#   network_security_group_name = azurerm_network_security_group.network.name
-# }
+resource "azurerm_network_security_rule" "Allow-Bastion-RDP" {
+  name                        = "Allow-Bastion-RDP"
+  priority                    = 100
+  direction                   = "Outbound"
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_port_range           = "*"
+  destination_port_range      = "3389"
+  source_address_prefix       = azurerm_subnet.bastion.address_prefixes[0]
+  destination_address_prefix  = "*"
+  resource_group_name         = var.resource_group_name
+  network_security_group_name = azurerm_network_security_group.network.name
+}
