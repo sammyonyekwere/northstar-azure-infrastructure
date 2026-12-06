@@ -20,6 +20,12 @@ resource "azurerm_windows_virtual_machine" "iis_vm" {
     sku       = "2016-Datacenter"
     version   = "latest"
   }
+
+  tags = {
+    environment = var.environment
+    Client      = var.client
+    Project     = var.project
+  }
 }
 
 
@@ -27,8 +33,8 @@ resource "azurerm_windows_virtual_machine" "iis_vm" {
 resource "azurerm_virtual_machine_extension" "iis_vm_extension" {
   name                 = "ns-iis-extension"
   virtual_machine_id   = azurerm_windows_virtual_machine.iis_vm.id
-  publisher = "Microsoft.Compute"
-  type      = "CustomScriptExtension"
+  publisher            = "Microsoft.Compute"
+  type                 = "CustomScriptExtension"
   type_handler_version = "1.10"
 
   settings = jsonencode({
@@ -37,6 +43,8 @@ resource "azurerm_virtual_machine_extension" "iis_vm_extension" {
 
 
   tags = {
-    environment = "Production"
+    environment = var.environment
+    Client      = var.client
+    Project     = var.project
   }
 }

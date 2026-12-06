@@ -18,3 +18,15 @@ variable "vm_password" {
   type      = string
   sensitive = true
 }
+
+variable "environment" {
+  type    = string
+  default = "Development"
+}
+
+variable "client" {
+  type = string
+}
+variable "project" {
+  type = string
+}

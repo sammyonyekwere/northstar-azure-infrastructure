@@ -1,5 +1,5 @@
 data "azurerm_resource_group" "main" {
-  name     = var.resource_group_name
+  name = var.resource_group_name
 }
 
 
@@ -7,6 +7,9 @@ module "network" {
   source              = "./modules/networking"
   resource_group_name = data.azurerm_resource_group.main.name
   location            = data.azurerm_resource_group.main.location
+  environment         = var.environment
+  client              = var.client
+  project             = var.project
 }
 
 module "compute" {
@@ -16,4 +19,7 @@ module "compute" {
   network_interface_id = module.network.network_interface_id
   vm_password          = var.vm_password
   vm_username          = var.vm_username
+  environment          = var.environment
+  client               = var.client
+  project              = var.project
 }

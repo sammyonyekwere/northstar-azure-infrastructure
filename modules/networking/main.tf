@@ -4,6 +4,12 @@ resource "azurerm_virtual_network" "network" {
   address_space       = ["10.0.0.0/16"]
   location            = var.location
   resource_group_name = var.resource_group_name
+
+  tags = {
+    environment = var.environment
+    Client      = var.client
+    Project     = var.project
+  }
 }
 
 //// Subnets
@@ -13,6 +19,7 @@ resource "azurerm_subnet" "server" {
   resource_group_name  = var.resource_group_name
   virtual_network_name = azurerm_virtual_network.network.name
   address_prefixes     = ["10.0.2.0/24"]
+
 }
 
 // Bastion subnet
@@ -21,6 +28,7 @@ resource "azurerm_subnet" "bastion" {
   resource_group_name  = var.resource_group_name
   virtual_network_name = azurerm_virtual_network.network.name
   address_prefixes     = ["10.0.3.0/26"]
+
 }
 
 
@@ -35,6 +43,12 @@ resource "azurerm_network_interface" "network" {
     subnet_id                     = azurerm_subnet.server.id
     private_ip_address_allocation = "Dynamic"
   }
+
+  tags = {
+    environment = var.environment
+    Client      = var.client
+    Project     = var.project
+  }
 }
 
 
@@ -46,6 +60,12 @@ resource "azurerm_public_ip" "bastionip" {
   resource_group_name = var.resource_group_name
   allocation_method   = "Static"
   sku                 = "Standard"
+
+  tags = {
+    environment = var.environment
+    Client      = var.client
+    Project     = var.project
+  }
 }
 
 // Bastion Host
@@ -59,6 +79,12 @@ resource "azurerm_bastion_host" "bastion" {
     subnet_id            = azurerm_subnet.bastion.id
     public_ip_address_id = azurerm_public_ip.bastionip.id
   }
+
+  tags = {
+    environment = var.environment
+    Client      = var.client
+    Project     = var.project
+  }
 }
 
 
@@ -68,7 +94,9 @@ resource "azurerm_network_security_group" "network" {
   resource_group_name = var.resource_group_name
 
   tags = {
-    environment = "Production"
+    environment = var.environment
+    Client      = var.client
+    Project     = var.project
   }
 }
 
