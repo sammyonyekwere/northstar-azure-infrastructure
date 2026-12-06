@@ -5,47 +5,39 @@ HCP Terraform deploys this project into an existing Azure resource group.
 ## Simple architecture
 
 ```mermaid
+
 flowchart LR
-    Operator["Operator"]
-    subgraph ControlPlane["Management plane"]
-        HCP["HCP Terraform<br/>Organization: EcoSynd<br/>Workspace: northstar-infra"]
-        Entra["Microsoft Entra ID<br/>sg-northstar-readers<br/>sg-northstar-operators"]
+    subgraph Management["Management"]
+        HCP["HCP Terraform"]
+        Entra["Microsoft Entra ID"]
     end
 
-    subgraph Azure["Azure subscription"]
-        subgraph Connectivity["Network security boundary"]
+    subgraph Azure["Azure — Northstar Infrastructure"]
+        subgraph VNet["Virtual Network"]
             Bastion["Azure Bastion"]
-            NSG["Network security group"]
+            NSG["Server NSG"]
+            VM["Windows VM · IIS"]
         end
 
-        subgraph RG["Existing resource group"]
-            subgraph VNet["Virtual network: 10.0.0.0/16"]
-                BastionSubnet["AzureBastionSubnet<br/>10.0.3.0/26"]
-                ServerSubnet["Server subnet<br/>10.0.2.0/24"]
-                VM["Windows Server 2016 VM<br/>Standard_B4ms / IIS<br/>Private IP only"]
-            end
-
-            DCR["Data collection rule"]
-            LAW["Log Analytics workspace"]
-            Alerts["Network and availability alerts"]
-            Email["Email action group"]
-            Vault["Recovery Services vault"]
-            RBAC["Azure RBAC assignments"]
+        subgraph Operations["Monitoring & Backup"]
+            AMA["Azure Monitor"]
+            LAW["Log Analytics"]
+            Alerts["Metric Alerts"]
+            AG["Action Group"]
+            Backup["Recovery Services Vault"]
         end
     end
 
-    Operator -->|"Secure portal connection"| Bastion
-    BastionSubnet --- Bastion
-    Bastion -->|"Private RDP: TCP 3389"| NSG
-    NSG --> ServerSubnet
-    ServerSubnet --> VM
-    HCP -->|"Creates and manages Azure resources"| Azure
-    Entra -->|"Assigns group principals"| RBAC
-    VM -->|"Windows events and performance counters"| DCR
-    DCR -->|"Routes collected data"| LAW
-    VM -->|"Platform metrics"| Alerts
-    Alerts -->|"Sends notifications"| Email
-    VM -->|"Protects VM disks"| Vault
+    HCP -.-> VNet
+    Entra -.-> VM
+    Bastion -->|RDP| NSG
+    NSG --> VM
+    VM --> AMA
+    AMA --> LAW
+    VM --> Alerts
+    Alerts --> AG
+    VM --> Backup
+
 ```
 
 ## Network flow

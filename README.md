@@ -17,46 +17,39 @@ Terraform does **not** create the Azure resource group. The resource group must 
 ## Architecture
 
 ```mermaid
-flowchart LR
-    User["Operator"]
 
-    subgraph Management["Management plane"]
-        HCP["HCP Terraform<br/>northstar-infra"]
-        Entra["Microsoft Entra ID<br/>sg-northstar-readers<br/>sg-northstar-operators"]
+flowchart LR
+    subgraph Management["Management"]
+        HCP["HCP Terraform"]
+        Entra["Microsoft Entra ID"]
     end
 
-    subgraph Azure["Azure subscription"]
-        subgraph RG["Existing resource group"]
-            subgraph Network["Virtual network: 10.0.0.0/16"]
-                BastionSubnet["AzureBastionSubnet<br/>10.0.3.0/26"]
-                ServerSubnet["Server subnet<br/>10.0.2.0/24"]
-                Bastion["Azure Bastion"]
-                NSG["Network security group<br/>RDP allowed from Bastion"]
-                VM["Windows Server 2016<br/>Standard_B4ms<br/>IIS + Azure Monitor Agent"]
+    subgraph Azure["Azure — Northstar Infrastructure"]
+        subgraph VNet["Virtual Network"]
+            Bastion["Azure Bastion"]
+            NSG["Server NSG"]
+            VM["Windows VM · IIS"]
+        end
 
-                BastionSubnet --- Bastion
-                Bastion -->|"Private RDP: TCP 3389"| NSG
-                NSG --> ServerSubnet
-                ServerSubnet --> VM
-            end
-
-            DCR["Data collection rule<br/>Events + performance counters"]
-            LAW["Log Analytics workspace<br/>PerGB2018 / 30 days"]
-            Alerts["Metric alerts<br/>Network in + availability"]
-            Email["Email action group"]
-            Vault["Recovery Services vault<br/>Daily 23:00 UTC / 30 points"]
-            RBAC["Reader + VM Contributor<br/>RBAC assignments"]
+        subgraph Operations["Monitoring & Backup"]
+            AMA["Azure Monitor"]
+            LAW["Log Analytics"]
+            Alerts["Metric Alerts"]
+            AG["Action Group"]
+            Backup["Recovery Services Vault"]
         end
     end
 
-    User -->|"Secure HTTPS and RDP"| Bastion
-    HCP -->|"Terraform provider operations"| Azure
-    Entra -->|"Group membership and RBAC"| RBAC
-    VM -->|"Windows events and counters"| DCR
-    DCR --> LAW
-    VM -->|"Azure platform metrics"| Alerts
-    Alerts -->|"Notification"| Email
-    VM -->|"Protected VM backup"| Vault
+    HCP -.-> VNet
+    Entra -.-> VM
+    Bastion -->|RDP| NSG
+    NSG --> VM
+    VM --> AMA
+    AMA --> LAW
+    VM --> Alerts
+    Alerts --> AG
+    VM --> Backup
+
 ```
 
 For the detailed architecture view, see [docs/architecture.md](docs/architecture.md).
